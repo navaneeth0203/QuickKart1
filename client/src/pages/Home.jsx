@@ -17,10 +17,19 @@ export default function Home() {
   const [sections, setSections] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    api.get("/categories").then((res) => setCategories(res.data));
-  }, []);
+    setError(false);
+    api
+      .get("/categories")
+      .then((res) => setCategories(res.data))
+      .catch(() => {
+        setError(true);
+        setLoading(false);
+      });
+  }, [retryCount]);
 
   useEffect(() => {
     if (search) {
@@ -28,6 +37,7 @@ export default function Home() {
       api
         .get("/products", { params: { search } })
         .then((res) => setSearchResults(res.data.items))
+        .catch(() => setError(true))
         .finally(() => setLoading(false));
       return;
     }
@@ -43,6 +53,7 @@ export default function Home() {
       )
     )
       .then(setSections)
+      .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [search, categories]);
 
@@ -60,6 +71,26 @@ export default function Home() {
     () => sections.flatMap(({ products }) => products.slice(0, 2)).slice(0, 10),
     [sections]
   );
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-24 text-center">
+        <p className="mb-4 text-5xl">⚠️</p>
+        <p className="mb-1 text-lg font-medium text-gray-900">Couldn't load QuickKart</p>
+        <p className="mb-6 text-sm text-gray-500">The server might be waking up or briefly unreachable. Try again in a moment.</p>
+        <button
+          onClick={() => {
+            setError(false);
+            setLoading(true);
+            setRetryCount((c) => c + 1);
+          }}
+          className="rounded-full bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-700"
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
 
   if (loading) {
     return (

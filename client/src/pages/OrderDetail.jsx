@@ -17,12 +17,35 @@ export default function OrderDetail() {
   const { id } = useParams();
   const { showToast } = useToast();
   const [order, setOrder] = useState(null);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [editingAddress, setEditingAddress] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
 
   useEffect(() => {
-    api.get(`/orders/${id}`).then((res) => setOrder(res.data));
-  }, [id]);
+    setOrder(null);
+    setError(false);
+    api
+      .get(`/orders/${id}`)
+      .then((res) => setOrder(res.data))
+      .catch(() => setError(true));
+  }, [id, retryCount]);
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-24 text-center">
+        <p className="mb-4 text-5xl">⚠️</p>
+        <p className="mb-1 text-lg font-medium text-gray-900">Couldn't load this order</p>
+        <p className="mb-6 text-sm text-gray-500">The server might be waking up or briefly unreachable. Try again in a moment.</p>
+        <button
+          onClick={() => setRetryCount((c) => c + 1)}
+          className="rounded-full bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-700"
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
 
   if (!order) return <main className="mx-auto max-w-2xl px-4 py-10 text-center text-gray-500">Loading…</main>;
 

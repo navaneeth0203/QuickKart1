@@ -10,6 +10,8 @@ import Skeleton from "../components/Skeleton.jsx";
 export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [error, setError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const { items, addItem, updateQuantity } = useCart();
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -18,8 +20,28 @@ export default function ProductDetail() {
 
   useEffect(() => {
     setProduct(null);
-    api.get(`/products/${id}`).then((res) => setProduct(res.data));
-  }, [id]);
+    setError(false);
+    api
+      .get(`/products/${id}`)
+      .then((res) => setProduct(res.data))
+      .catch(() => setError(true));
+  }, [id, retryCount]);
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-24 text-center">
+        <p className="mb-4 text-5xl">⚠️</p>
+        <p className="mb-1 text-lg font-medium text-gray-900">Couldn't load this product</p>
+        <p className="mb-6 text-sm text-gray-500">The server might be waking up or briefly unreachable. Try again in a moment.</p>
+        <button
+          onClick={() => setRetryCount((c) => c + 1)}
+          className="rounded-full bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-700"
+        >
+          Retry
+        </button>
+      </main>
+    );
+  }
 
   if (!product) {
     return (
