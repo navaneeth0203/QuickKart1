@@ -11,7 +11,8 @@ import orderRoutes from "./routes/orderRoutes.js";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+app.use(cors({ origin: clientUrl }));
 app.use(express.json());
 app.use(morgan("dev"));
 
@@ -31,7 +32,10 @@ const PORT = process.env.PORT || 5000;
 
 connectDB()
   .then(() => {
-    app.listen(PORT, () => console.log(`QuickKart API running on port ${PORT}`));
+    app.listen(PORT, () => {
+      console.log(`QuickKart API running on port ${PORT}`);
+      console.log(`CORS allowed origin: ${clientUrl}`);
+    });
   })
   .catch((err) => {
     console.error("Failed to connect to MongoDB:", err.message);
