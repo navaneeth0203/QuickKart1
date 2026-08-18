@@ -11,7 +11,10 @@ import orderRoutes from "./routes/orderRoutes.js";
 
 const app = express();
 
-const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173").trim().replace(/\/$/, "");
+const clientUrl = (process.env.CLIENT_URL || "http://localhost:5173")
+  .trim()
+  .replace(/^["']|["']$/g, "")
+  .replace(/\/$/, "");
 app.use(cors({ origin: clientUrl }));
 app.use(express.json());
 app.use(morgan("dev"));
