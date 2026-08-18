@@ -15,6 +15,9 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
 app.use(morgan("dev"));
 
+app.get("/", (req, res) =>
+  res.json({ message: "QuickKart API is running. See /api/health for a status check." })
+);
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
