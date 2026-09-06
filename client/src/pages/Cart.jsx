@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../api/client.js";
@@ -13,11 +13,16 @@ export default function Cart() {
   const { user, setUser } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [selectedAddress, setSelectedAddress] = useState(null);
   const [showPicker, setShowPicker] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("address") === "change") setShowPicker(true);
+  }, [searchParams]);
 
   useEffect(() => {
     const stored = getSelectedAddress();

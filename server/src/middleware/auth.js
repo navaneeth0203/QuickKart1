@@ -18,6 +18,20 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+export async function attachUserIfPresent(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+    if (token) {
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      req.user = await User.findById(payload.id).select("-password");
+    }
+  } catch {
+    // invalid/expired token — proceed as a guest rather than rejecting the request
+  }
+  next();
+}
+
 export function requireAdmin(req, res, next) {
   if (req.user?.role !== "admin") {
     return res.status(403).json({ message: "Admin access required" });

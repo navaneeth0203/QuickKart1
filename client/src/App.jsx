@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
+import ShoppingAssistant from "./components/ShoppingAssistant.jsx";
 import { ProtectedRoute, AdminRoute } from "./components/ProtectedRoute.jsx";
 import AdminLayout from "./components/AdminLayout.jsx";
 import Home from "./pages/Home.jsx";
@@ -65,6 +66,7 @@ export default function App() {
         </Route>
       </Routes>
       <Footer />
+      <ShoppingAssistant />
     </div>
   );
 }
